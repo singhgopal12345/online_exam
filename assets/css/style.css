@@ -1,0 +1,34 @@
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+}
+
+.card {
+    border: none;
+    border-radius: 10px;
+}
+
+.navbar {
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.btn {
+    border-radius: 6px;
+}
+
+.table {
+    background: white;
+}
+
+.question-card {
+    background: white;
+    border-radius: 12px;
+}
+
+.option {
+    transition: 0.2s;
+}
+
+.option:hover {
+    background: #eef4ff;
+}
