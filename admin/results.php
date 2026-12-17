@@ -37,7 +37,7 @@ $results = $conn->query(
 </head>
 <body class="bg-light">
 
-<div class="container-fluid py-4">
+<div class="container py-4">
 
     <a href="dashboard.php">← Dashboard</a>
 

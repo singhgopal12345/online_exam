@@ -191,7 +191,7 @@ try {
 
     $conn->commit();
 
-    header("Location: result.php?id=".$attempt_id);
+    header("Location: submission_success.php?id=" . $attempt_id);
     exit;
 
 } catch (Throwable $e) {
