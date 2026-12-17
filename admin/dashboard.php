@@ -58,9 +58,6 @@ $attempts = $conn->query("SELECT COUNT(*) total FROM exam_attempts")->fetch_asso
             <a href="exams.php" class="list-group-item">
                 Manage Examinations
             </a>
-            <a href="questions.php" class="list-group-item">
-                Manage Questions
-            </a>
             <a href="students.php" class="list-group-item">
                 Manage Students
             </a>

@@ -1,7 +1,8 @@
-
 <?php
 require_once "../config/db.php";
 requireAdmin();
+
+$allowed_statuses = ['draft', 'active', 'inactive'];
 
 if (isset($_POST['add'])) {
 
@@ -18,16 +19,21 @@ if (isset($_POST['add'])) {
     $shuffle_q = isset($_POST['shuffle_questions']) ? 1 : 0;
     $shuffle_o = isset($_POST['shuffle_options']) ? 1 : 0;
 
+    $status = $_POST['status'] ?? 'draft';
+    if (!in_array($status, $allowed_statuses, true)) {
+        $status = 'draft';
+    }
+
     $stmt = $conn->prepare(
         "INSERT INTO exams
         (subject_id,exam_name,total_questions,total_marks,
         passing_marks,duration,start_time,end_time,
-        shuffle_questions,shuffle_options)
-        VALUES (?,?,?,?,?,?,?,?,?,?)"
+        shuffle_questions,shuffle_options,status)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?)"
     );
 
     $stmt->bind_param(
-        "isiiiissii",
+        "isiiiisssii",
         $subject,
         $name,
         $total_questions,
@@ -37,7 +43,8 @@ if (isset($_POST['add'])) {
         $start,
         $end,
         $shuffle_q,
-        $shuffle_o
+        $shuffle_o,
+        $status
     );
 
     $stmt->execute();
@@ -135,6 +142,15 @@ $exams = $conn->query(
                     <label>Exam End</label>
                     <input type="datetime-local" name="end_time"
                            class="form-control mb-3">
+                </div>
+
+                <div class="col-md-6">
+                    <label>Status</label>
+                    <select name="status" class="form-select mb-3" required>
+                        <option value="draft">Draft</option>
+                        <option value="active" selected>Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
                 </div>
             </div>
 
