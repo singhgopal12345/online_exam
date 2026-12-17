@@ -19,21 +19,16 @@ if (isset($_POST['add'])) {
     $shuffle_q = isset($_POST['shuffle_questions']) ? 1 : 0;
     $shuffle_o = isset($_POST['shuffle_options']) ? 1 : 0;
 
-    $status = $_POST['status'] ?? 'draft';
-    if (!in_array($status, $allowed_statuses, true)) {
-        $status = 'draft';
-    }
-
     $stmt = $conn->prepare(
         "INSERT INTO exams
         (subject_id,exam_name,total_questions,total_marks,
         passing_marks,duration,start_time,end_time,
-        shuffle_questions,shuffle_options,status)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?)"
+        shuffle_questions,shuffle_options)
+        VALUES (?,?,?,?,?,?,?,?,?,?)"
     );
 
     $stmt->bind_param(
-        "isiiiisssii",
+        "isiiiissii",
         $subject,
         $name,
         $total_questions,
@@ -43,11 +38,26 @@ if (isset($_POST['add'])) {
         $start,
         $end,
         $shuffle_q,
-        $shuffle_o,
-        $status
+        $shuffle_o
     );
 
     $stmt->execute();
+
+    header("Location: exams.php");
+    exit;
+}
+
+if (isset($_POST['set_status'])) {
+    $exam_id = (int)$_POST['exam_id'];
+    $new_status = $_POST['status'] ?? 'draft';
+
+    if ($exam_id > 0 && in_array($new_status, $allowed_statuses, true)) {
+        $stmt = $conn->prepare(
+            "UPDATE exams SET status=? WHERE id=?"
+        );
+        $stmt->bind_param("si", $new_status, $exam_id);
+        $stmt->execute();
+    }
 
     header("Location: exams.php");
     exit;
@@ -71,9 +81,11 @@ $subjects = $conn->query(
 );
 
 $exams = $conn->query(
-    "SELECT e.*,s.subject_name
+    "SELECT e.*, s.subject_name, COUNT(q.id) AS added_questions
      FROM exams e
      JOIN subjects s ON s.id=e.subject_id
+     LEFT JOIN questions q ON q.exam_id=e.id
+     GROUP BY e.id
      ORDER BY e.id DESC"
 );
 ?>
@@ -143,15 +155,6 @@ $exams = $conn->query(
                     <input type="datetime-local" name="end_time"
                            class="form-control mb-3">
                 </div>
-
-                <div class="col-md-6">
-                    <label>Status</label>
-                    <select name="status" class="form-select mb-3" required>
-                        <option value="draft">Draft</option>
-                        <option value="active" selected>Active</option>
-                        <option value="inactive">Inactive</option>
-                    </select>
-                </div>
             </div>
 
             <div class="form-check">
@@ -171,14 +174,14 @@ $exams = $conn->query(
             </div>
 
             <button name="add" class="btn btn-primary">
-                Create Examination
+                Create Examination (Draft)
             </button>
 
         </form>
     </div>
 
     <div class="card p-3">
-        <table class="table table-bordered">
+        <table class="table table-bordered align-middle">
             <tr>
                 <th>Exam</th>
                 <th>Subject</th>
@@ -193,9 +196,23 @@ $exams = $conn->query(
                 <td><?= clean($e['exam_name']) ?></td>
                 <td><?= clean($e['subject_name']) ?></td>
                 <td><?= (int)$e['duration'] ?> min</td>
-                <td><?= (int)$e['total_questions'] ?></td>
+                <td><?= (int)$e['added_questions'] ?> / <?= (int)$e['total_questions'] ?></td>
                 <td><?= clean($e['status']) ?></td>
                 <td>
+                    <form method="POST" class="d-inline-flex gap-1 align-items-center me-1">
+                        <input type="hidden" name="exam_id" value="<?= (int)$e['id'] ?>">
+                        <select name="status" class="form-select form-select-sm" style="width: auto;">
+                            <?php foreach ($allowed_statuses as $st): ?>
+                                <option value="<?= $st ?>" <?= $e['status'] === $st ? 'selected' : '' ?>>
+                                    <?= ucfirst($st) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <button type="submit" name="set_status" class="btn btn-secondary btn-sm">
+                            Update
+                        </button>
+                    </form>
+
                     <a href="questions.php?exam_id=<?= (int)$e['id'] ?>"
                        class="btn btn-success btn-sm">Questions</a>
 
